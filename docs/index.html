@@ -26,17 +26,16 @@
 
 <section id="start"><div class="wrap split top-align">
 <div><h2>Wire a socket</h2>
-<p>Connect D+ and D− of a USB-A socket to two consecutive pins, and power it with 5 V. Any pair works; the example uses GPIO16 and GPIO17.</p>
-<div class="scroll"><svg viewBox="0 0 640 330" role="img" aria-label="Wiring: USB-A VBUS to 5 V, D minus through 27 ohms to GPIO17, D plus through 27 ohms to GPIO16, and GND to GND. Each data line has 15 kilohms to GND.">
-<g fill="none" stroke="#0f3d33" stroke-width="2.5"><path d="M130 60H500"/><path d="M130 250H500"/><path d="M360 170V250M430 120V250" /></g>
+<p>Connect D+ and D− of a USB-A socket to two consecutive pins, and power it with 5 V. Any pair works; the example uses GPIO16 and GPIO17. With short wires you need no other parts.</p>
+<div class="scroll"><svg viewBox="0 0 640 330" role="img" aria-label="Wiring: USB-A VBUS to 5 V, D minus to GPIO17, D plus to GPIO16, and GND to GND.">
+<g fill="none" stroke="#0f3d33" stroke-width="2.5"><path d="M130 60H500"/><path d="M130 250H500"/></g>
 <g fill="none" stroke="#d2692f" stroke-width="3.5"><path d="M130 120H500M130 170H500"/></g>
-<rect x="220" y="111" width="52" height="18" fill="#f0f4ef" stroke="#0f3d33" stroke-width="2.5"/><rect x="220" y="161" width="52" height="18" fill="#f0f4ef" stroke="#0f3d33" stroke-width="2.5"/>
-<rect x="351" y="188" width="18" height="44" fill="#f0f4ef" stroke="#0f3d33" stroke-width="2.5"/><rect x="421" y="188" width="18" height="44" fill="#f0f4ef" stroke="#0f3d33" stroke-width="2.5"/>
-<g fill="#0f3d33"><circle cx="360" cy="170" r="5"/><circle cx="430" cy="120" r="5"/><circle cx="360" cy="250" r="5"/><circle cx="430" cy="250" r="5"/>
+
+
+<g fill="#0f3d33">
 <rect x="10" y="30" width="120" height="250" rx="6"/><rect x="500" y="30" width="130" height="250" rx="6"/></g>
 <g font-size="16" font-weight="600" style="fill:#fff"><g class="w"><text x="118" y="66" text-anchor="end">VBUS</text><text x="118" y="126" text-anchor="end">D−</text><text x="118" y="176" text-anchor="end">D+</text><text x="118" y="256" text-anchor="end">GND</text>
 <text x="512" y="66">5 V</text><text x="512" y="126">GPIO17</text><text x="512" y="176">GPIO16</text><text x="512" y="256">GND</text></g></g>
-<g font-size="14"><text x="246" y="102" text-anchor="middle">27 Ω</text><text x="246" y="152" text-anchor="middle">27 Ω</text><text x="344" y="215" text-anchor="end">15 kΩ</text><text x="448" y="215">15 kΩ</text></g>
 <g font-size="16" font-weight="700"><text x="70" y="310" text-anchor="middle">USB-A socket</text><text x="565" y="310" text-anchor="middle">RP2040 board</text></g>
 </svg></div></div>
 <div><h2>Flash an example</h2>

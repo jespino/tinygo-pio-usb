@@ -21,13 +21,16 @@ simulated devices: see below.
 
 | USB-A | RP2040 |
 |---|---|
-| D+ | GPIO16, through 22-27 Ω |
-| D− | GPIO17, through 22-27 Ω |
-| VBUS | 5 V, with a current limit |
+| D+ | GPIO16 |
+| D− | GPIO17 |
+| VBUS | 5 V |
 | GND | GND |
 
-Add a 15 kΩ resistor from each data line to GND. Any other pair of consecutive
-pins works.
+Any other pair of consecutive pins works. With short wires you need no other
+parts: the driver turns on the internal pull-downs.
+
+For a permanent board, 22-27 Ω in series with each data line, 15 kΩ from each
+one to GND and a current limit for the 5 V are recommended.
 
 ## Setup
 

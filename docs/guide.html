@@ -24,6 +24,22 @@
 <p>How to connect a USB device to an RP2040 and use it from TinyGo.</p>
 
 <h2 id="wiring">Wiring</h2>
+<div class="scroll"><svg viewBox="0 0 640 330" role="img" aria-label="Wiring: USB-A VBUS to 5 V, D minus to GPIO17, D plus to GPIO16, and GND to GND.">
+<g fill="none" stroke="#0f3d33" stroke-width="2.5"><path d="M130 60H500"/><path d="M130 250H500"/></g>
+<g fill="none" stroke="#d2692f" stroke-width="3.5"><path d="M130 120H500M130 170H500"/></g>
+
+
+<g fill="#0f3d33">
+<rect x="10" y="30" width="120" height="250" rx="6"/><rect x="500" y="30" width="130" height="250" rx="6"/></g>
+<g font-size="16" font-weight="600" style="fill:#fff"><g class="w"><text x="118" y="66" text-anchor="end">VBUS</text><text x="118" y="126" text-anchor="end">D−</text><text x="118" y="176" text-anchor="end">D+</text><text x="118" y="256" text-anchor="end">GND</text>
+<text x="512" y="66">5 V</text><text x="512" y="126">GPIO17</text><text x="512" y="176">GPIO16</text><text x="512" y="256">GND</text></g></g>
+<g font-size="16" font-weight="700"><text x="70" y="310" text-anchor="middle">USB-A socket</text><text x="565" y="310" text-anchor="middle">RP2040 board</text></g>
+</svg></div>
+<ul><li>The drawing uses the pins of <code>lsusb</code> and <code>hidreport</code>. The <a href="#examples">keyboard example</a> uses GPIO12 and GPIO13.</li>
+<li>D+ and D− can be any two consecutive pins. D− is the pin after D+, or the one before it with <code>Swapped: true</code>.</li>
+<li>With short wires you need no other parts: the driver turns on the internal pull-downs of the pins. The keyboard example has been tried this way.</li></ul>
+<h3>For a permanent board</h3>
+<p>These parts are optional, but recommended if you design a circuit board or use longer wires:</p>
 <div class="scroll"><svg viewBox="0 0 640 330" role="img" aria-label="Wiring: USB-A VBUS to 5 V, D minus through 27 ohms to GPIO17, D plus through 27 ohms to GPIO16, and GND to GND. Each data line has 15 kilohms to GND.">
 <g fill="none" stroke="#0f3d33" stroke-width="2.5"><path d="M130 60H500"/><path d="M130 250H500"/><path d="M360 170V250M430 120V250" /></g>
 <g fill="none" stroke="#d2692f" stroke-width="3.5"><path d="M130 120H500M130 170H500"/></g>
@@ -36,10 +52,9 @@
 <g font-size="14"><text x="246" y="102" text-anchor="middle">27 Ω</text><text x="246" y="152" text-anchor="middle">27 Ω</text><text x="344" y="215" text-anchor="end">15 kΩ</text><text x="448" y="215">15 kΩ</text></g>
 <g font-size="16" font-weight="700"><text x="70" y="310" text-anchor="middle">USB-A socket</text><text x="565" y="310" text-anchor="middle">RP2040 board</text></g>
 </svg></div>
-<ul><li>The drawing uses the pins of <code>lsusb</code> and <code>hidreport</code>. The <a href="#examples">keyboard example</a> uses GPIO12 and GPIO13.</li>
-<li>D+ and D− can be any two consecutive pins. D− is the pin after D+, or the one before it with <code>Swapped: true</code>.</li>
-<li>Put 22 to 27 Ω in series with each data line, and 15 kΩ from each one to GND. The driver also turns on the internal pull-downs, so short wires may work without the resistors.</li>
-<li>Power the device with 5 V through a current limit, such as a fuse or a USB power switch.</li></ul>
+<ul><li>22 to 27 Ω in series with each data line, which reduces reflections and protects the pins.</li>
+<li>15 kΩ from each data line to GND, the value in the USB specification. The internal pull-downs are weaker, 50 to 80 kΩ.</li>
+<li>A current limit for the 5 V, such as a fuse or a USB power switch.</li></ul>
 
 <h2 id="setup">Setup</h2>
 <p>Add the module to your program:</p>
@@ -122,7 +137,7 @@ for _, i := range dev.Interfaces {
 <h3>Nothing happens when I plug in a device</h3>
 <p>Check that the socket has 5 V and that its GND is connected to the board. Then check that D+ and D− make contact.</p>
 <h3>The device is found, but there are errors</h3>
-<p>Check that D+ and D− are not crossed. Then try shorter wires and the series resistors.</p>
+<p>Check that D+ and D− are not crossed. Then try shorter wires, or add the <a href="#wiring">resistors for a permanent board</a>.</p>
 <h3>The keyboard example says “the device is not a keyboard”</h3>
 <p>It is a hub, or a keyboard without the boot protocol. Run <code>lsusb</code> to see what it is: class 9 is a hub.</p>
 <h3>TinyGo cannot find the board</h3>
