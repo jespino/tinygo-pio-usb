@@ -204,11 +204,27 @@ export class USBDevice {
       else c.stall = true;
     } else if (s[0] === 0 && s[1] === 5) c.after = () => { this.address = s[2]; };
     else if (s[0] === 0 && s[1] === 9) { this.config = s[2]; this.toggleIn = this.toggleOut = 0; }
+    else if (this.classRequest?.(s, c)) c.length = c.in ? 0 : s[6] | (s[7] << 8);
     else c.stall = true;
     this.handshake(PID.ACK);
   }
   onOut(ep, data, toggle) {
     if (ep === 0) {
+      const c = this.control;
+      if (c?.length && !c.stall) { // data stage
+        if (this.nak()) return;
+        if (toggle === c.toggle) {
+          c.toggle ^= 1;
+          c.data.push(...data);
+          if (c.data.length >= c.length) {
+            c.onData?.(c.data);
+            c.data = [];
+            c.length = 0;
+            c.toggle = 1;
+          }
+        }
+        return this.handshake(PID.ACK);
+      }
       if (!this.control?.in || data.length) return this.handshake(PID.STALL);
       return this.nak() || this.handshake(PID.ACK);
     }
