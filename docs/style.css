@@ -1,0 +1,65 @@
+@font-face { font-family: Overpass; src: url(fonts/overpass.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Overpass Mono"; src: url(fonts/overpass-mono.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+:root {
+  color-scheme: light;
+  --paper: #f0f4ef; --mask: #0f3d33; --text: #24453d; --soft: #dfe8e0; --line: #b4c6bb;
+  --copper: #d2692f; --copper-ink: #a3460f;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--text); font: 400 1.0625rem/1.6 Overpass, system-ui, sans-serif; }
+.wrap { width: min(70rem, 100% - 2.5rem); margin-inline: auto; }
+h1, h2, h3 { color: var(--mask); line-height: 1.12; text-wrap: balance; margin: 0 0 .6em; }
+h1 { font-size: clamp(2.5rem, 6.4vw, 4.6rem); font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); font-weight: 750; letter-spacing: -.02em; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0 0 1em; max-width: 64ch; }
+a { color: var(--copper-ink); text-underline-offset: .18em; }
+a:focus-visible, pre:focus-visible { outline: 3px solid var(--copper); outline-offset: 3px; }
+code { font: 500 .9em "Overpass Mono", ui-monospace, monospace; color: var(--mask); font-variant-ligatures: none; }
+pre { margin: 0 0 1.4em; padding: 1.1rem 1.25rem; background: var(--mask); border-radius: 6px; overflow-x: auto; line-height: 1.55; tab-size: 4; font-variant-ligatures: none; }
+pre code { color: #e6efe7; font-weight: 400; font-size: .82rem; }
+pre .c { color: #f0a679; }
+img, svg { max-width: 100%; height: auto; display: block; }
+header.top { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; align-items: baseline; padding: 1.4rem 0; }
+header.top .name { font-weight: 750; color: var(--mask); text-decoration: none; margin-right: auto; }
+header.top a:not(.name) { color: var(--mask); }
+.intro { padding: clamp(2rem, 6vw, 4.5rem) 0 0; }
+.intro h1 { max-width: 15ch; }
+.intro p { font-size: 1.25rem; line-height: 1.5; max-width: 50ch; }
+.actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.6rem; }
+.btn { padding: .65rem 1.2rem .55rem; border: 2px solid var(--mask); border-radius: 6px; font-weight: 700; text-decoration: none; color: var(--mask); }
+.btn.main { background: var(--mask); color: #fff; }
+.btn:hover { background: var(--copper-ink); border-color: var(--copper-ink); color: #fff; }
+.strip { max-width: 96rem; margin: clamp(1.5rem, 4vw, 3rem) auto 0; }
+.strip img { width: 100%; }
+section { padding: clamp(2.8rem, 7vw, 5.5rem) 0; }
+section.band { background: var(--soft); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
+.split.top-align { align-items: start; }
+.print { mix-blend-mode: multiply; }
+.scroll { overflow-x: auto; }
+.scroll svg { min-width: 27rem; width: 100%; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 1.4em; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .6rem 1rem .5rem 0; border-bottom: 1px solid var(--line); }
+th { color: var(--mask); font-weight: 700; }
+ul { padding-left: 1.1rem; margin: 0 0 1.2em; max-width: 64ch; } li { margin-bottom: .45em; } li::marker { color: var(--copper); }
+svg text { font-family: Overpass, sans-serif; fill: var(--mask); }
+svg .mono { font-family: "Overpass Mono", monospace; }
+.guide { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 4rem; padding: 2.5rem 0 5rem; }
+.guide nav { position: sticky; top: 1.5rem; align-self: start; }
+.guide nav a { display: block; padding: .3rem 0; color: var(--mask); text-decoration: none; }
+.guide nav a:hover { text-decoration: underline; }
+.guide h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+.guide h2 { margin-top: 2.2em; } .guide h3 { margin-top: 1.8em; }
+.guide main > * { max-width: 48rem; }
+footer { background: var(--mask); color: #d5e2d9; padding: 2.2rem 0; }
+footer a, footer code { color: #fff; } footer p { margin: 0 0 .4em; }
+@media (max-width: 52rem) {
+  .split, .guide { grid-template-columns: minmax(0, 1fr); }
+  .guide { gap: 1.5rem; }
+  .guide nav { position: static; columns: 2; }
+}
+svg .w text { fill: #fff; }
+footer .links { display: flex; gap: 1.5rem; margin-top: .8rem; }

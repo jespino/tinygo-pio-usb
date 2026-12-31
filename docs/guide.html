@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide: tinygo-pio-usb</title>
+<meta name="description" content="Wiring, setup, transfers, errors and troubleshooting for the TinyGo USB host driver for the RP2040.">
+<meta property="og:title" content="Guide: tinygo-pio-usb">
+<meta property="og:description" content="Wiring, setup, transfers, errors and troubleshooting for the TinyGo USB host driver for the RP2040.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jespino.github.io/tinygo-pio-usb/guide.html">
+<meta property="og:image" content="https://jespino.github.io/tinygo-pio-usb/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f3d33">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top wrap"><a class="name" href="./">tinygo-pio-usb</a><a href="guide.html">Guide</a><a href="https://github.com/jespino/tinygo-pio-usb/tree/main/examples">Examples</a><a href="https://github.com/jespino/tinygo-pio-usb">GitHub</a></header>
+<div class="wrap guide">
+<nav aria-label="Contents"><a href="#wiring">Wiring</a><a href="#setup">Setup</a><a href="#transfers">Transfers</a><a href="#errors">Errors</a><a href="#proxy">Building a proxy</a><a href="#examples">Examples</a><a href="#problems">Troubleshooting</a><a href="#inside">How it works</a><a href="#tests">Tests</a></nav>
+<main>
+<h1>Guide</h1>
+<p>How to connect a USB device to an RP2040 and use it from TinyGo.</p>
+
+<h2 id="wiring">Wiring</h2>
+<div class="scroll"><svg viewBox="0 0 640 330" role="img" aria-label="Wiring: USB-A VBUS to 5 V, D minus through 27 ohms to GPIO13, D plus through 27 ohms to GPIO12, and GND to GND. Each data line has 15 kilohms to GND.">
+<g fill="none" stroke="#0f3d33" stroke-width="2.5"><path d="M130 60H500"/><path d="M130 250H500"/><path d="M360 170V250M430 120V250" /></g>
+<g fill="none" stroke="#d2692f" stroke-width="3.5"><path d="M130 120H500M130 170H500"/></g>
+<rect x="220" y="111" width="52" height="18" fill="#f0f4ef" stroke="#0f3d33" stroke-width="2.5"/><rect x="220" y="161" width="52" height="18" fill="#f0f4ef" stroke="#0f3d33" stroke-width="2.5"/>
+<rect x="351" y="188" width="18" height="44" fill="#f0f4ef" stroke="#0f3d33" stroke-width="2.5"/><rect x="421" y="188" width="18" height="44" fill="#f0f4ef" stroke="#0f3d33" stroke-width="2.5"/>
+<g fill="#0f3d33"><circle cx="360" cy="170" r="5"/><circle cx="430" cy="120" r="5"/><circle cx="360" cy="250" r="5"/><circle cx="430" cy="250" r="5"/>
+<rect x="10" y="30" width="120" height="250" rx="6"/><rect x="500" y="30" width="130" height="250" rx="6"/></g>
+<g font-size="16" font-weight="600" style="fill:#fff"><g class="w"><text x="118" y="66" text-anchor="end">VBUS</text><text x="118" y="126" text-anchor="end">D−</text><text x="118" y="176" text-anchor="end">D+</text><text x="118" y="256" text-anchor="end">GND</text>
+<text x="512" y="66">5 V</text><text x="512" y="126">GPIO13</text><text x="512" y="176">GPIO12</text><text x="512" y="256">GND</text></g></g>
+<g font-size="14"><text x="246" y="102" text-anchor="middle">27 Ω</text><text x="246" y="152" text-anchor="middle">27 Ω</text><text x="344" y="215" text-anchor="end">15 kΩ</text><text x="448" y="215">15 kΩ</text></g>
+<g font-size="16" font-weight="700"><text x="70" y="310" text-anchor="middle">USB-A socket</text><text x="565" y="310" text-anchor="middle">RP2040 board</text></g>
+</svg></div>
+<ul><li>D+ and D− can be any two consecutive pins. D− is the pin after D+, or the one before it with <code>Swapped: true</code>.</li>
+<li>Put 22 to 27 Ω in series with each data line, and 15 kΩ from each one to GND. The driver also turns on the internal pull-downs, so short wires may work without the resistors.</li>
+<li>Power the device with 5 V through a current limit, such as a fuse or a USB power switch.</li></ul>
+
+<h2 id="setup">Setup</h2>
+<p>Add the module to your program:</p>
+<pre tabindex="0"><code>go get github.com/jespino/tinygo-pio-usb</code></pre>
+<pre tabindex="0"><code>package main
+
+import (
+	"machine"
+
+	piousb "github.com/jespino/tinygo-pio-usb"
+	"github.com/jespino/tinygo-pio-usb/usbhost"
+)
+
+func main() {
+	piousb.SetSystemClock() <span class="c">// first thing in main</span>
+
+	usb := piousb.New()
+	if err := usb.Configure(piousb.Config{DP: machine.GPIO12}); err != nil {
+		panic(err)
+	}
+	host := usbhost.New(usb)
+	_ = host <span class="c">// enumerate devices here</span>
+}</code></pre>
+<div class="scroll"><table><thead><tr><th>Config field</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>DP</code></td><td>GPIO0</td><td>Pin of D+. Always set it.</td></tr>
+<tr><td><code>Swapped</code></td><td><code>false</code></td><td>D− is the pin before D+.</td></tr>
+<tr><td><code>PIO</code></td><td><code>pio.PIO0</code></td><td>PIO block. The driver uses all of its program memory and three state machines.</td></tr>
+<tr><td><code>DMAChannel</code></td><td>11</td><td>DMA channel. TinyGo itself uses 0 and 1.</td></tr></tbody></table></div>
+<p><code>SetSystemClock</code> changes the clock from 200 to 192 MHz, which divides exactly to the USB frequencies. UART, SPI, I2C and PWM become 4% slower than what is configured in package <code>machine</code>. Time and the native USB port are not affected.</p>
+<p>The driver also takes alarm 1 of the timer, and only one host can be configured in a program. It does not support <code>-scheduler=cores</code>.</p>
+
+<h2 id="transfers">Transfers</h2>
+<h3>Find the device</h3>
+<pre tabindex="0"><code>for !host.Connected() {
+	time.Sleep(10 * time.Millisecond)
+}
+dev, err := host.Enumerate()              <span class="c">// address and descriptors</span>
+err = dev.SetConfiguration(dev.Config[5]) <span class="c">// enables the endpoints</span></code></pre>
+<p>If <code>Enumerate</code> fails, call it again: it resets the device and starts over. Do the same after a device is unplugged and plugged in again.</p>
+<h3>Read and write</h3>
+<pre tabindex="0"><code>n, err := dev.Endpoint(0x81).Read(buf, time.Second)    <span class="c">// bulk or interrupt IN</span>
+n, err = dev.Endpoint(0x01).Write(data, time.Second)   <span class="c">// bulk or interrupt OUT</span>
+n, err = dev.Endpoint(0x82).Poll(buf)                  <span class="c">// one packet, no waiting</span>
+n, err = dev.Control(usbhost.Setup{ /* ... */ }, buf)  <span class="c">// control</span></code></pre>
+<p>Make the size of <code>buf</code> a multiple of the endpoint’s <code>MaxPacketSize</code>. Use <code>Poll</code> to serve several endpoints in turns.</p>
+<h3>Look at the descriptors</h3>
+<pre tabindex="0"><code>println(dev.Descriptor.VendorID(), dev.Descriptor.ProductID())
+name, err := dev.ReadString(dev.Descriptor.ProductIndex())
+for _, i := range dev.Interfaces {
+	println(i.Number, i.Class, len(i.Endpoints))
+}</code></pre>
+<p>Package <code>usbhost</code> is not safe for concurrent use. Use a host and its device from a single goroutine, or guard them with a mutex.</p>
+
+<h2 id="errors">Errors</h2>
+<div class="scroll"><table><thead><tr><th>Error</th><th>What it means</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code>ErrNAK</code></td><td>Nothing to read yet, from <code>Poll</code></td><td>Try again later</td></tr>
+<tr><td><code>ErrTimeout</code></td><td>The device answered NAK until the timeout</td><td>Try again</td></tr>
+<tr><td><code>ErrStall</code></td><td>Request not supported, or endpoint halted</td><td>For an endpoint, call <code>dev.ClearHalt</code></td></tr>
+<tr><td><code>ErrDisconnected</code></td><td>The device is gone</td><td>Wait for <code>Connected</code></td></tr>
+<tr><td><code>ErrNoResponse</code>, <code>ErrBus</code></td><td>No answer or corrupted answers, after retries</td><td>Enumerate again; check the wiring</td></tr>
+<tr><td><code>ErrOverflow</code></td><td>The device sent more than fits in the buffer</td><td>Use a larger buffer</td></tr>
+<tr><td><code>piousb.ErrClock</code></td><td>The clock is not a multiple of 48 MHz</td><td>Call <code>SetSystemClock</code> first</td></tr>
+<tr><td><code>piousb.ErrInUse</code></td><td>The PIO block or DMA channel is taken</td><td>Choose another in <code>Config</code></td></tr></tbody></table></div>
+
+<h2 id="proxy">Building a proxy</h2>
+<p>The native USB port is free, so the RP2040 can be a device for the computer and a host for something else at the same time.</p>
+<ul><li><code>dev.Descriptor</code> and <code>dev.Config</code> keep the raw descriptors.</li>
+<li><code>dev.Control</code> accepts any request. <code>SET_CONFIGURATION</code>, <code>SET_INTERFACE</code> and clearing a halt also update the state of the host, so you can forward them as they arrive.</li></ul>
+<p><a href="https://github.com/jespino/tinygo-pio-usb/tree/main/examples/keyboard">examples/keyboard</a> is a complete one for keyboards.</p>
+
+<h2 id="examples">Examples</h2>
+<div class="scroll"><table><thead><tr><th>Example</th><th>D+ / D−</th><th>What it does</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/jespino/tinygo-pio-usb/tree/main/examples/lsusb">lsusb</a></td><td>GPIO16 / 17</td><td>Prints the descriptors of a device</td></tr>
+<tr><td><a href="https://github.com/jespino/tinygo-pio-usb/tree/main/examples/hidreport">hidreport</a></td><td>GPIO16 / 17</td><td>Prints the reports of keyboards, mice and other HID devices</td></tr>
+<tr><td><a href="https://github.com/jespino/tinygo-pio-usb/tree/main/examples/keyboard">keyboard</a></td><td>GPIO12 / 13</td><td>Keyboard proxy that changes the digits</td></tr></tbody></table></div>
+<p>To use other pins, change <code>pinDP</code> at the top of the example. On the RP2040-Zero, GPIO16 drives the RGB LED, so change it there.</p>
+<pre tabindex="0"><code>tinygo flash -target=pico -monitor ./examples/lsusb</code></pre>
+
+<h2 id="problems">Troubleshooting</h2>
+<h3>Nothing happens when I plug in a device</h3>
+<p>Check that the socket has 5 V and that its GND is connected to the board. Then check that D+ and D− make contact.</p>
+<h3>The device is found, but there are errors</h3>
+<p>Check that D+ and D− are not crossed. Then try shorter wires and the series resistors.</p>
+<h3>The keyboard example says “the device is not a keyboard”</h3>
+<p>It is a hub, or a keyboard without the boot protocol. Run <code>lsusb</code> to see what it is: class 9 is a hub.</p>
+<h3>TinyGo cannot find the board</h3>
+<p>Hold BOOT while you connect it, and flash again.</p>
+
+<h2 id="inside">How it works</h2>
+<p>One PIO state machine sends the NRZI signal, fed by DMA. Another two receive: one finds the edges to follow the device’s clock and the other decodes the bits. The CPU checks the packet as it arrives and sends the acknowledgement, which is already waiting in the queue.</p>
+<p>A flash cache miss can take longer than the time USB gives to answer, so this code runs from RAM. Interrupts are disabled during each transaction, for up to 100 µs at full speed and 250 µs at low speed. A timer sends a frame packet every millisecond to keep the device awake.</p>
+
+<h2 id="tests">Tests</h2>
+<pre tabindex="0"><code>go test ./...                            <span class="c"># packets and usbhost</span>
+cd emulator &amp;&amp; npm install &amp;&amp; npm test   <span class="c"># the whole driver</span></code></pre>
+<p>The second command compiles firmware with TinyGo and runs it in <a href="https://github.com/wokwi/rp2040js">rp2040js</a> with a cycle-accurate model of the PIO. Simulated devices check the timing of the signal and answer with different delays, clock errors and corrupted packets. The emulator does not model analog effects or flash cache misses.</p>
+<p>On real hardware, the keyboard example has been tried on a Waveshare RP2040-Zero.</p>
+</main></div>
+<footer><div class="wrap">
+<p>MIT licence. A TinyGo port of the host part of <a href="https://github.com/sekigon-gonnoc/Pico-PIO-USB">Pico-PIO-USB</a> by sekigon-gonnoc, whose PIO programs it uses.</p>
+<p class="links"><a href="https://github.com/jespino/tinygo-pio-usb">Source code</a> <a href="https://github.com/jespino/tinygo-pio-usb/issues">Report a problem</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,5 +1,9 @@
 # tinygo-pio-usb
 
+![A keyboard connected to an RP2040 board, which is connected to a laptop](docs/img/hero.webp)
+
+**[Documentation](https://jespino.github.io/tinygo-pio-usb/)**
+
 USB host for TinyGo and the RP2040 on two ordinary pins, using the programmable
 I/O (PIO). It needs no USB host chip and leaves the native USB port free. It
 supports low-speed and full-speed devices.
@@ -8,8 +12,8 @@ It is a port of the host part of
 [Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB) by
 sekigon-gonnoc, whose PIO programs it uses.
 
-**Status: not tested with real hardware yet.** The compiled firmware is tested
-in an emulator: see below.
+**Status: young.** `examples/keyboard` works on a Waveshare RP2040-Zero. The
+compiled firmware is also tested in an emulator: see below.
 
 ## Wiring
 
@@ -64,19 +68,20 @@ proxy can forward them unchanged.
 Limits: one device, connected directly (no hubs), no isochronous transfers
 (audio, video), and no use from several goroutines at the same time.
 
-Package `usbhost` is the same in
-[tinygo-max3421e](https://github.com/jespino/tinygo-max3421e) and
-[tinygo-pio-usb](https://github.com/jespino/tinygo-pio-usb), so only the setup
-changes from one to the other.
-
 ## Examples and tests
 
 ```sh
 tinygo flash -target=pico -monitor ./examples/lsusb      # descriptors
 tinygo flash -target=pico -monitor ./examples/hidreport  # keyboards, mice...
+tinygo flash -target=waveshare-rp2040-zero ./examples/keyboard  # keyboard proxy
 go test ./...                                            # packets and usbhost
 cd emulator && npm install && npm test                   # the whole driver
 ```
+
+`examples/keyboard` uses GPIO12 (D+) and GPIO13 (D−). It passes the keys to the
+computer through the native USB port, but changes the digits to the next number:
+1 types 2, and 9 types 10. `emulator/keyboard.js` tests it with a simulated
+keyboard and a simulated computer.
 
 The emulator test compiles `emulator/firmware` with TinyGo and runs it in
 [rp2040js](https://github.com/wokwi/rp2040js) with a cycle-accurate model of the
