@@ -1,19 +1,21 @@
 # tinygo-pio-usb
 
-![A keyboard connected to an RP2040 board, which is connected to a laptop](docs/img/hero.webp)
+![USB devices in front of a USB-A socket wired to an RP2040 board](docs/img/hero.webp)
 
 **[Documentation](https://jespino.github.io/tinygo-pio-usb/)**
 
 USB host for TinyGo and the RP2040 on two ordinary pins, using the programmable
 I/O (PIO). It needs no USB host chip and leaves the native USB port free. It
-supports low-speed and full-speed devices.
+supports low-speed and full-speed devices of any class that uses control, bulk
+or interrupt transfers.
 
 It is a port of the host part of
 [Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB) by
 sekigon-gonnoc, whose PIO programs it uses.
 
-**Status: young.** `examples/keyboard` works on a Waveshare RP2040-Zero. The
-compiled firmware is also tested in an emulator: see below.
+**Status: young.** On real hardware it has been tried with a keyboard, on a
+Waveshare RP2040-Zero. The compiled firmware is also tested in an emulator with
+simulated devices: see below.
 
 ## Wiring
 
